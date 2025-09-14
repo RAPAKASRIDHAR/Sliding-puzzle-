@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sliding Puzzle Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+        }
+
+        #game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-template-rows: repeat(3, 100px);
+            gap: 5px;
+            border: 3px solid #333;
+            padding: 5px;
+            background-color: #ccc;
+        }
+
+        .tile {
+            width: 100px;
+            height: 100px;
+            background-color: #6a1b9a;
+            color: #fff;
+            font-size: 2em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s ease-in-out;
+            user-select: none;
+        }
+
+        .empty-tile {
+            background-color: #ccc;
+            cursor: default;
+        }
+
+        #message {
+            margin-top: 20px;
+            font-size: 1.2em;
+            color: green;
+            height: 25px;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 1em;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>Sliding Puzzle Game</h1>
+    <div id="game-board"></div>
+    <div id="message"></div>
+    <button onclick="startGame()">New Game</button>
+
+    <script>
+        const gameBoard = document.getElementById('game-board');
+        const message = document.getElementById('message');
+        let tiles = [];
+        let emptyIndex;
+
+        function startGame() {
+            tiles = [];
+            for (let i = 1; i <= 8; i++) {
+                tiles.push(i);
+            }
+            tiles.push(null); // The empty space
+            
+            shuffleTiles(tiles);
+            renderBoard();
+            message.textContent = '';
+        }
+
+        function renderBoard() {
+            gameBoard.innerHTML = '';
+            tiles.forEach((value, index) => {
+                const tile = document.createElement('div');
+                tile.classList.add('tile');
+                if (value === null) {
+                    tile.classList.add('empty-tile');
+                    emptyIndex = index;
+                } else {
+                    tile.textContent = value;
+                    tile.addEventListener('click', () => moveTile(index));
+                }
+                gameBoard.appendChild(tile);
+            });
+        }
+
+        function shuffleTiles(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            if (!isSolvable(array)) {
+                [array[0], array[1]] = [array[1], array[0]];
+            }
+        }
+
+        function isSolvable(array) {
+            let inversions = 0;
+            const arrayWithoutNull = array.filter(tile => tile !== null);
+            for (let i = 0; i < arrayWithoutNull.length - 1; i++) {
+                for (let j = i + 1; j < arrayWithoutNull.length; j++) {
+                    if (arrayWithoutNull[i] > arrayWithoutNull[j]) {
+                        inversions++;
+                    }
+                }
+            }
+            return inversions % 2 === 0;
+        }
+
+        function moveTile(tileIndex) {
+            const row = Math.floor(tileIndex / 3);
+            const col = tileIndex % 3;
+            const emptyRow = Math.floor(emptyIndex / 3);
+            const emptyCol = emptyIndex % 3;
+
+            if ((Math.abs(row - emptyRow) === 1 && col === emptyCol) || 
+                (Math.abs(col - emptyCol) === 1 && row === emptyRow)) {
+                
+                [tiles[tileIndex], tiles[emptyIndex]] = [tiles[emptyIndex], tiles[tileIndex]];
+                
+                renderBoard();
+                checkWin();
+            }
+        }
+
+        function checkWin() {
+            const winState = [1, 2, 3, 4, 5, 6, 7, 8, null];
+            if (JSON.stringify(tiles) === JSON.stringify(winState)) {
+                message.textContent = '🎉 You Win! 🎉';
+            }
+        }
+
+        window.onload = startGame;
+    </script>
+</body>
+</html>
